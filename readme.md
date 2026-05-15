@@ -1,17 +1,46 @@
-### Taller sobre Multi-threading en Java
+# Taller: Multi-threading en Java
 
-#### Objetivo
+## Integrantes
+- **Nombre:** [Tu nombre aquí]
+- **Curso:** Arquitectura de Computadores
+- **Fecha:** Mayo 2026
+
+---
+
+## Objetivo
 El objetivo de este taller es aprender los conceptos fundamentales de multi-threading en Java, implementando ejemplos prácticos para entender cómo manejar múltiples hilos en una aplicación Java.
 
-#### Pre-requisitos
-- Conocimientos básicos de Java.
-- Familiaridad con conceptos de concurrencia y threading.
+---
 
-### Paso 1: Configuración del Proyecto
+## Pre-requisitos
+- JDK 8 o superior instalado
+- Maven (opcional, para gestión del proyecto)
+- IDE recomendado: IntelliJ IDEA, Eclipse o VS Code
 
-#### Configuración del `pom.xml`
-Para este taller, podemos utilizar una configuración básica de Maven:
+---
 
+## Paso 1: Configuración del Proyecto
+
+### Estructura del Proyecto
+```
+DYAS-Multi-threading/
+├── pom.xml
+├── readme.md
+└── src/
+    └── main/
+        └── java/
+            └── com/
+                └── example/
+                    └── multithreading/
+                        ├── ThreadExample.java
+                        ├── RunnableExample.java
+                        ├── SynchronizedExample.java
+                        ├── ExecutorServiceExample.java
+                        ├── CallableExample.java
+                        └── CustomThreadExample.java
+```
+
+### Configuración del `pom.xml`
 ```xml
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -22,91 +51,115 @@ Para este taller, podemos utilizar una configuración básica de Maven:
     <artifactId>multi-threading</artifactId>
     <version>1.0-SNAPSHOT</version>
 
-    <dependencies>
-        <!-- Dependencias estándar -->
-    </dependencies>
-
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.8.1</version>
-                <configuration>
-                    <source>1.8</source>
-                    <target>1.8</target>
-                </configuration>
-            </plugin>
-        </plugins>
-    </build>
+    <properties>
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
+    </properties>
 </project>
 ```
 
-### Paso 2: Ejemplos de Multi-threading en Java
+---
 
-#### 1. Creación de Hilos con `Thread`
+## Paso 2: Ejemplos de Multi-threading en Java
 
-**Código:**
+### 1. Creación de Hilos con `Thread`
+
+**Concepto:** Se crea un hilo directamente con la clase `Thread`. La lógica se define dentro de un lambda `Runnable`.
+
+**Archivo:** `ThreadExample.java`
 
 ```java
+package com.example.multithreading;
+
 public class ThreadExample {
     public static void main(String[] args) {
         Thread thread = new Thread(() -> {
             for (int i = 0; i < 5; i++) {
                 System.out.println("Thread: " + i);
                 try {
-                    Thread.sleep(1000); // Pausa el hilo por 1 segundo
+                    Thread.sleep(1000);
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
             }
         });
 
-        thread.start(); // Inicia el hilo
+        thread.start();
     }
 }
 ```
 
-**Explicación:**
-- Se crea un nuevo hilo utilizando la clase `Thread`.
-- La lógica del hilo se define dentro de un bloque `Runnable` proporcionado al constructor de `Thread`.
-- El hilo imprime un contador de 0 a 4, pausando por 1 segundo entre cada impresión.
-- `thread.start()` inicia la ejecución del hilo.
+**Puntos clave:**
+- `thread.start()` inicia un nuevo hilo de ejecución
+- `Thread.sleep(1000)` pausa el hilo por 1 segundo
+- Cada iteración se ejecuta en un hilo separado del `main`
 
-#### 2. Creación de Hilos con `Runnable`
+**Salida en terminal:**
+```
+$ java -cp out com.example.multithreading.ThreadExample
+Thread: 0
+Thread: 1
+Thread: 2
+Thread: 3
+Thread: 4
+```
 
-**Código:**
+---
+
+### 2. Creación de Hilos con `Runnable`
+
+**Concepto:** Se separa la **tarea** (`Runnable`) del **hilo** (`Thread`). Es más flexible porque permite implementar otras interfaces.
+
+**Archivo:** `RunnableExample.java`
 
 ```java
+package com.example.multithreading;
+
 public class RunnableExample {
     public static void main(String[] args) {
         Runnable task = () -> {
             for (int i = 0; i < 5; i++) {
                 System.out.println("Runnable: " + i);
                 try {
-                    Thread.sleep(1000); // Pausa el hilo por 1 segundo
+                    Thread.sleep(1000);
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
             }
         };
 
-        Thread thread = new Thread(task); // Crea un hilo con el Runnable
-        thread.start(); // Inicia el hilo
+        Thread thread = new Thread(task);
+        thread.start();
     }
 }
 ```
 
-**Explicación:**
-- Se define una tarea `Runnable` que imprime un contador de 0 a 4, pausando por 1 segundo entre cada impresión.
-- Se crea un nuevo hilo utilizando el `Runnable` como argumento para el constructor de `Thread`.
-- `thread.start()` inicia la ejecución del hilo.
+**Diferencia con Thread:**
+- `Runnable` es una interfaz funcional que solo define `run()`
+- Permite reutilizar la misma tarea en múltiples hilos
+- No requiere extender `Thread`, dejando libre la herencia
 
-#### 3. Sincronización de Hilos
+**Salida en terminal:**
+```
+$ java -cp out com.example.multithreading.RunnableExample
+Runnable: 0
+Runnable: 1
+Runnable: 2
+Runnable: 3
+Runnable: 4
+```
 
-**Código:**
+---
+
+### 3. Sincronización de Hilos
+
+**Concepto:** Cuando múltiples hilos modifican la **misma variable**, se necesita `synchronized` para evitar **race conditions** (condiciones de carrera).
+
+**Archivo:** `SynchronizedExample.java`
 
 ```java
+package com.example.multithreading;
+
 public class SynchronizedExample {
     private static int counter = 0;
 
@@ -117,7 +170,7 @@ public class SynchronizedExample {
     public static void main(String[] args) {
         Runnable task = () -> {
             for (int i = 0; i < 1000; i++) {
-                increment(); // Incrementa el contador de manera sincronizada
+                increment();
             }
         };
 
@@ -128,40 +181,52 @@ public class SynchronizedExample {
         thread2.start();
 
         try {
-            thread1.join(); // Espera a que thread1 termine
-            thread2.join(); // Espera a que thread2 termine
+            thread1.join();
+            thread2.join();
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
 
-        System.out.println("Counter: " + counter); // Imprime el valor final del contador
+        System.out.println("Counter: " + counter);
     }
 }
 ```
 
-**Explicación:**
-- Se define un método `increment()` que incrementa un contador de manera sincronizada.
-- Dos hilos ejecutan una tarea que llama al método `increment()` 1000 veces.
-- `thread1.join()` y `thread2.join()` aseguran que el programa principal espere a que ambos hilos terminen antes de continuar.
-- El valor final del contador se imprime al final.
+**Puntos clave:**
+- `synchronized` asegura que un solo hilo ejecute `increment()` a la vez
+- `thread.join()` espera a que el hilo termine antes de continuar
+- Sin `synchronized`, el resultado sería **menor a 2000** por race conditions
+- Con `synchronized`, el resultado es **exactamente 2000**
 
-#### 4. Uso de `ExecutorService`
+**Salida en terminal:**
+```
+$ java -cp out com.example.multithreading.SynchronizedExample
+Counter: 2000
+```
 
-**Código:**
+---
+
+### 4. Uso de `ExecutorService`
+
+**Concepto:** En lugar de crear y destruir hilos manualmente, un `ExecutorService` gestiona un **pool** de hilos reutilizables.
+
+**Archivo:** `ExecutorServiceExample.java`
 
 ```java
+package com.example.multithreading;
+
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class ExecutorServiceExample {
     public static void main(String[] args) {
-        ExecutorService executor = Executors.newFixedThreadPool(2); // Crea un pool de 2 hilos
+        ExecutorService executor = Executors.newFixedThreadPool(2);
 
         Runnable task1 = () -> {
             for (int i = 0; i < 5; i++) {
                 System.out.println("Task 1: " + i);
                 try {
-                    Thread.sleep(1000); // Pausa el hilo por 1 segundo
+                    Thread.sleep(1000);
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
@@ -172,32 +237,53 @@ public class ExecutorServiceExample {
             for (int i = 0; i < 5; i++) {
                 System.out.println("Task 2: " + i);
                 try {
-                    Thread.sleep(1000); // Pausa el hilo por 1 segundo
+                    Thread.sleep(1000);
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
             }
         };
 
-        executor.submit(task1); // Envía la tarea 1 al pool de hilos
-        executor.submit(task2); // Envía la tarea 2 al pool de hilos
+        executor.submit(task1);
+        executor.submit(task2);
 
-        executor.shutdown(); // Finaliza el pool de hilos una vez completadas las tareas
+        executor.shutdown();
     }
 }
 ```
 
-**Explicación:**
-- Se crea un `ExecutorService` con un pool de 2 hilos.
-- Se definen dos tareas `Runnable` que imprimen un contador de 0 a 4, pausando por 1 segundo entre cada impresión.
-- Las tareas se envían al pool de hilos utilizando `executor.submit()`.
-- `executor.shutdown()` finaliza el pool de hilos una vez que todas las tareas han sido completadas.
+**Puntos clave:**
+- `newFixedThreadPool(2)` crea un pool de exactamente 2 hilos
+- `executor.submit()` envía tareas al pool
+- `executor.shutdown()` cierra el pool cuando todas las tareas terminen
+- Las tareas se ejecutan **en paralelo** (se intercalan en la salida)
 
-#### 5. Uso de `Callable` y `Future`
+**Salida en terminal:**
+```
+$ java -cp out com.example.multithreading.ExecutorServiceExample
+Task 1: 0
+Task 2: 0
+Task 1: 1
+Task 2: 1
+Task 2: 2
+Task 1: 2
+Task 1: 3
+Task 2: 3
+Task 1: 4
+Task 2: 4
+```
 
-**Código:**
+---
+
+### 5. Uso de `Callable` y `Future`
+
+**Concepto:** `Callable` es como `Runnable` pero **retorna un valor**. `Future` representa el resultado que aún no está disponible.
+
+**Archivo:** `CallableExample.java`
 
 ```java
+package com.example.multithreading;
+
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -206,111 +292,316 @@ import java.util.concurrent.Future;
 
 public class CallableExample {
     public static void main(String[] args) {
-        ExecutorService executor = Executors.newFixedThreadPool(2); // Crea un pool de 2 hilos
+        ExecutorService executor = Executors.newFixedThreadPool(2);
 
         Callable<Integer> task = () -> {
             int sum = 0;
             for (int i = 0; i < 5; i++) {
                 sum += i;
                 try {
-                    Thread.sleep(1000); // Pausa el hilo por 1 segundo
+                    Thread.sleep(1000);
                 } catch (InterruptedException e) {
                     e.printStackTrace();
                 }
             }
-            return sum; // Retorna la suma de los números
+            return sum;
         };
 
-        Future<Integer> future = executor.submit(task); // Envía la tarea y recibe un Future
+        Future<Integer> future = executor.submit(task);
 
         try {
-            Integer result = future.get(); // Obtiene el resultado de la tarea
-            System.out.println("Sum: " + result); // Imprime el resultado
+            Integer result = future.get();
+            System.out.println("Sum: " + result);
         } catch (InterruptedException | ExecutionException e) {
             e.printStackTrace();
         }
 
-        executor.shutdown(); // Finaliza el pool de hilos
+        executor.shutdown();
     }
 }
 ```
 
-**Explicación:**
-- Se crea un `ExecutorService` con un pool de 2 hilos.
-- Se define una tarea `Callable` que calcula la suma de los números del 0 al 4, pausando por 1 segundo entre cada iteración.
-- La tarea se envía al pool de hilos utilizando `executor.submit()`, y se recibe un `Future` que representará el resultado de la tarea.
-- `future.get()` se utiliza para obtener el resultado de la tarea una vez que se ha completado.
-- `executor.shutdown()` finaliza el pool de hilos una vez que todas las tareas han sido completadas.
+**Puntos clave:**
+- `Callable<Integer>` retorna un `Integer` (puede ser cualquier tipo)
+- `Future<Integer>` es una promesa del resultado futuro
+- `future.get()` **bloquea** hasta que la tarea termine y retorne
+- Resultado: **10** (suma de 0+1+2+3+4)
 
-### Paso 3: Crear un Ejemplo Propio
+**Salida en terminal:**
+```
+$ java -cp out com.example.multithreading.CallableExample
+Sum: 10
+```
 
-**Instrucciones para los Estudiantes:**
+---
 
-1. **Definir un Caso de Uso:**
-   - Piensa en un escenario donde el multi-threading pueda ser útil. Por ejemplo, procesamiento paralelo de datos, tareas de I/O concurrentes, etc.
-2. **Seleccionar la Estrategia de Multi-threading:**
-   - Elige la estrategia de multi-threading adecuada para tu caso de uso (`Thread`, `Runnable`, `ExecutorService`, etc.).
-3. **Implementar el Ejemplo:**
-   - Implementa tu ejemplo en Java utilizando la estrategia seleccionada.
-   - Asegúrate de comentar tu código para explicar qué hace cada parte y cómo se gestionan los hilos.
-4. **Probar y Depurar:**
-   - Ejecuta tu código y verifica que funcione como esperas. Asegúrate de manejar cualquier posible error.
-5. **Compartir y Discutir:**
-   - Comparte tu código con los demás estudiantes del taller. Discutan sobre las diferentes implementaciones y enfoques utilizados.
+## Paso 3: Ejemplo Propio - Sistema de Procesamiento de Pedidos
 
-**Ejemplo de Código para los Estudiantes:**
+### Caso de Uso
+Simulación de un sistema de e-commerce que procesa múltiples pedidos en paralelo usando un pool de hilos.
 
-Aquí tienes un ejemplo sencillo para inspirarte. Supongamos que queremos procesar una lista de tareas en paralelo y sumar los resultados.
+### Escenario
+Una tienda online recibe 7 pedidos de diferentes productos. El sistema debe:
+1. Verificar si hay stock disponible (recurso compartido)
+2. Descontar el inventario de forma segura
+3. Calcular el total de cada pedido
+4. Generar un resumen final con ingresos totales
+
+### Estrategia Seleccionada
+- **`ExecutorService`** → Pool de 3 hilos para procesar pedidos concurrentemente
+- **`Callable`** → Cada pedido retorna una confirmación con estado y total
+- **`Future`** → Recoger los resultados de todos los pedidos
+- **`synchronized`** → Proteger el inventario compartido de condiciones de carrera
+- **`invokeAll`** → Enviar todos los pedidos y esperar sus resultados
+
+### Código Completo
+
+**Archivo:** `CustomThreadExample.java`
 
 ```java
-import java.util.Arrays;
+package com.example.multithreading;
+
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
+// Clase que representa un producto en inventario
+class Product {
+    String name;
+    double price;
+    int stock;
+
+    Product(String name, double price, int stock) {
+        this.name = name;
+        this.price = price;
+        this.stock = stock;
+    }
+
+    @Override
+    public String toString() {
+        return name + " (stock: " + stock + ", $" + price + ")";
+    }
+}
+
+// Clase que representa un pedido
+class Order {
+    int orderId;
+    String productName;
+    int quantity;
+
+    Order(int orderId, String productName, int quantity) {
+        this.orderId = orderId;
+        this.productName = productName;
+        this.quantity = quantity;
+    }
+}
+
+// Clase que representa la confirmación de un pedido
+class OrderConfirmation {
+    int orderId;
+    String status;
+    double total;
+
+    OrderConfirmation(int orderId, String status, double total) {
+        this.orderId = orderId;
+        this.status = status;
+        this.total = total;
+    }
+
+    @Override
+    public String toString() {
+        return "Pedido #" + orderId + " | " + status + " | Total: $" + String.format("%.2f", total);
+    }
+}
+
 public class CustomThreadExample {
+
+    // Inventario compartido entre todos los hilos
+    private static Map<String, Product> inventory = Map.of(
+        "Laptop", new Product("Laptop", 1200.00, 5),
+        "Mouse", new Product("Mouse", 25.00, 50),
+        "Keyboard", new Product("Keyboard", 75.00, 30),
+        "Monitor", new Product("Monitor", 400.00, 10),
+        "Headphones", new Product("Headphones", 150.00, 20)
+    );
+
+    // Método sincronizado para procesar un pedido de forma segura
+    public static synchronized OrderConfirmation processOrder(Order order) throws InterruptedException {
+        Thread.sleep(1000); // Simula tiempo de procesamiento
+
+        Product product = inventory.get(order.productName);
+
+        if (product == null) {
+            return new OrderConfirmation(order.orderId, "Producto no encontrado", 0.0);
+        }
+
+        if (product.stock >= order.quantity) {
+            product.stock -= order.quantity;
+            double total = product.price * order.quantity;
+            return new OrderConfirmation(order.orderId, "PROCESADO", total);
+        } else {
+            return new OrderConfirmation(order.orderId, "Sin stock suficiente", 0.0);
+        }
+    }
+
     public static void main(String[] args) {
-        List<Callable<Integer>> tasks = Arrays.asList(
-                () -> { Thread.sleep(1000); return 10; },
-                () -> { Thread.sleep(1000); return 20; },
-                () -> { Thread.sleep(1000); return 30; }
+        // Lista de pedidos a procesar
+        List<Order> orders = List.of(
+            new Order(1, "Laptop", 2),
+            new Order(2, "Mouse", 10),
+            new Order(3, "Keyboard", 5),
+            new Order(4, "Monitor", 3),
+            new Order(5, "Headphones", 8),
+            new Order(6, "Laptop", 4),
+            new Order(7, "Mouse", 15)
         );
 
+        // Pool de 3 hilos para procesamiento paralelo
         ExecutorService executor = Executors.newFixedThreadPool(3);
 
+        // Convertir cada pedido en una tarea Callable
+        List<Callable<OrderConfirmation>> tasks = new ArrayList<>();
+        for (Order order : orders) {
+            tasks.add(() -> processOrder(order));
+        }
+
+        System.out.println("=== Iniciando procesamiento de " + orders.size() + " pedidos ===\n");
+
         try {
-            List<Future<Integer>> results = executor.invokeAll(tasks);
-            int sum = 0;
-            for (Future<Integer> result : results) {
-                sum += result.get();
+            // Ejecutar todas las tareas en paralelo y esperar resultados
+            List<Future<OrderConfirmation>> results = executor.invokeAll(tasks);
+            double totalRevenue = 0;
+            int processedCount = 0;
+
+            for (Future<OrderConfirmation> future : results) {
+                OrderConfirmation confirmation = future.get();
+                System.out.println(confirmation);
+                if (confirmation.status.equals("PROCESADO")) {
+                    totalRevenue += confirmation.total;
+                    processedCount++;
+                }
             }
-            System.out.println("Sum: " + sum);
+
+            System.out.println("\n=== Resumen ===");
+            System.out.println("Pedidos procesados: " + processedCount + "/" + orders.size());
+            System.out.println("Ingresos totales: $" + String.format("%.2f", totalRevenue));
+
         } catch (InterruptedException | ExecutionException e) {
             e.printStackTrace();
         } finally {
             executor.shutdown();
         }
+
+        System.out.println("\n=== Inventario Final ===");
+        inventory.values().forEach(System.out::println);
     }
 }
 ```
 
-### Paso 4: Resumen y Conclusión
+### Explicación del Código
 
-#### Resumen del Taller
+| Componente | Función |
+|---|---|
+| `Product` | Representa un producto con nombre, precio y stock |
+| `Order` | Representa un pedido con ID, producto y cantidad |
+| `OrderConfirmation` | Resultado del procesamiento con estado y total |
+| `inventory` | Mapa inmutable de productos (recurso compartido) |
+| `processOrder()` | Método `synchronized` que verifica stock y descuenta inventario |
+| `ExecutorService` | Pool de 3 hilos para procesamiento paralelo |
+| `invokeAll()` | Envía todas las tareas y retorna `Future` de cada una |
+
+### Por qué `synchronized` es necesario
+Sin `synchronized`, dos hilos podrían leer el mismo stock al mismo tiempo y ambos decidir que hay suficiente, causando que el inventario quede negativo. Con `synchronized`, solo un hilo procesa un pedido a la vez.
+
+### Escenario del Pedido #6
+El Pedido #1 solicita 2 Laptops (stock inicial: 5). Quedan 3.
+El Pedido #6 solicita 4 Laptops. Solo quedan 3 → **rechazado por stock insuficiente**.
+
+### Salida en terminal
+```
+$ java -cp out com.example.multithreading.CustomThreadExample
+=== Iniciando procesamiento de 7 pedidos ===
+
+Pedido #1 | PROCESADO | Total: $2400.00
+Pedido #2 | PROCESADO | Total: $250.00
+Pedido #3 | PROCESADO | Total: $375.00
+Pedido #4 | PROCESADO | Total: $1200.00
+Pedido #5 | PROCESADO | Total: $1200.00
+Pedido #6 | Sin stock suficiente | Total: $0.00
+Pedido #7 | PROCESADO | Total: $375.00
+
+=== Resumen ===
+Pedidos procesados: 6/7
+Ingresos totales: $5800.00
+
+=== Inventario Final ===
+Keyboard (stock: 25, $75.0)
+Monitor (stock: 7, $400.0)
+Mouse (stock: 25, $25.0)
+Laptop (stock: 3, $1200.0)
+Headphones (stock: 12, $150.0)
+```
+
+---
+
+## Paso 4: Resumen y Conclusión
+
+### Resumen del Taller
 - Aprendimos a utilizar diversas estrategias de multi-threading en Java: `Thread`, `Runnable`, `synchronized`, `ExecutorService`, `Callable`, y `Future`.
 - Implementamos ejemplos prácticos para entender cómo manejar y sincronizar múltiples hilos en una aplicación Java.
-- Los estudiantes crearon sus propios ejemplos para aplicar lo aprendido.
+- Creamos un ejemplo propio de procesamiento de pedidos en paralelo que combina todos los conceptos aprendidos.
 
-#### Conclusión
-El multi-threading es una poderosa herramienta para mejorar el rendimiento y la capacidad de respuesta de las aplicaciones. Las estrategias y técnicas que hemos explorado en este taller son fundamentales para construir aplicaciones concurrentes y escalables. Continuar practicando con estos conceptos y explorando otros aspectos de la concurrencia te permitirá construir aplicaciones más robustas y eficientes.
+### Conclusión
+El multi-threading es una poderosa herramienta para mejorar el rendimiento y la capacidad de respuesta de las aplicaciones. Las estrategias y técnicas exploradas en este taller son fundamentales para construir aplicaciones concurrentes y escalables.
 
-### Ejecución del Taller
-1. Configura tu entorno de desarrollo con las dependencias necesarias.
-2. Implementa y ejecuta cada ejemplo de multi-threading en Java.
-3. Crea y comparte tu propio ejemplo utilizando las estrategias aprendidas.
-4. Experimenta con otras técnicas de concurrencia y casos de uso para profundizar en tu comprensión del multi-threading.
+---
 
-Este taller proporciona una base sólida para comenzar a trabajar con multi-threading en Java y fomenta la creación de ejemplos propios para reforzar el aprendizaje.
+## Guía de Ejecución
+
+### Opción 1: Compilación manual con `javac`
+
+```bash
+# Compilar todos los archivos
+javac -d out src/main/java/com/example/multithreading/*.java
+
+# Ejecutar cada ejemplo
+java -cp out com.example.multithreading.ThreadExample
+java -cp out com.example.multithreading.RunnableExample
+java -cp out com.example.multithreading.SynchronizedExample
+java -cp out com.example.multithreading.ExecutorServiceExample
+java -cp out com.example.multithreading.CallableExample
+java -cp out com.example.multithreading.CustomThreadExample
+```
+
+### Opción 2: Usando Maven
+
+```bash
+# Compilar el proyecto
+mvn compile
+
+# Ejecutar un ejemplo específico
+mvn exec:java -Dexec.mainClass="com.example.multithreading.ThreadExample"
+mvn exec:java -Dexec.mainClass="com.example.multithreading.CustomThreadExample"
+```
+
+### Opción 3: Desde un IDE
+1. Abrir el proyecto en IntelliJ IDEA / Eclipse / VS Code
+2. Navegar a `src/main/java/com/example/multithreading/`
+3. Click derecho en cualquier archivo → **Run**
+
+---
+
+## Tabla Resumen de Conceptos
+
+| Concepto | ¿Para qué sirve? | ¿Retorna valor? |
+|---|---|---|
+| `Thread` | Crear un hilo de ejecución | No |
+| `Runnable` | Definir una tarea ejecutable | No |
+| `synchronized` | Proteger datos compartidos | - |
+| `ExecutorService` | Gestionar pool de hilos | No |
+| `Callable` + `Future` | Tarea con resultado | **Sí** |
